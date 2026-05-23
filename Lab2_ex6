@@ -1,0 +1,61 @@
+#include <iostream>
+#include <cmath>
+using namespace std;
+
+
+double half_to_double(unsigned short h) {
+    
+    int sign     = (h >> 15) & 0x1;  // 1 бит знака
+    int exponent = (h >> 10) & 0x1F; // 5 бит экспоненты
+    int mantissa = h & 0x3FF;         // 10 бит мантиссы
+
+    double result = 0.0;
+
+    
+    if (exponent == 0) {
+        if (mantissa == 0) {
+            result = 0.0; // Число равно нулю
+        } else {
+            // Денормализованное: F = (-1)^S * 2^(-14) * (mant/1024)
+            result = pow(-1.0, sign) * pow(2.0, -14) * (mantissa / 1024.0);
+        }
+    }
+    
+    else if (exponent == 31) {
+        if (mantissa == 0) {
+            cout << (sign ? "-" : "+") << "Inf" << endl;
+            return 0.0;
+        } else {
+            cout << "NaN" << endl;
+            return 0.0;
+        }
+    }
+    
+    else {
+        // F = (-1)^S * 2^(exponent - 15) * (1 + mant/1024)
+        result = pow(-1.0, sign) * pow(2.0, exponent - 15) * (1.0 + mantissa / 1024.0);
+    }
+
+    return result;
+}
+
+int main() {
+    setlocale(LC_ALL,"rus");
+    unsigned short num;
+    cout << "Введите 16-битное число в HEX (например, 3C00): ";
+    cin >> hex >> num;
+
+    // Выводим информацию о числе
+    int sign     = (num >> 15) & 0x1;
+    int exponent = (num >> 10) & 0x1F;
+    int mantissa = num & 0x3FF;
+
+    cout << "Знак:      " << sign << endl;
+    cout << "Экспонента (смещённая): " << exponent << endl;
+    cout << "Мантисса:  " << mantissa << endl;
+
+    double result = half_to_double(num);
+    cout << "Десятичное значение: " << result << endl;
+
+    return 0;
+}
